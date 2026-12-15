@@ -54,6 +54,11 @@ Run the full `references/security.md` checklist; the review-specific greps:
 - Slow-data test: throttle the network and confirm streamed `{#await}` blocks resolve, reject, and hydrate without mismatch.
 - Navigation test: client-side navigate between parameterized routes and confirm data refreshes (a non-reactive `data` copy is the usual culprit).
 
+## 8. Deferred URL writes
+
+- Timers that write the URL: run `grep -rn -C 8 -E "setTimeout|debounce" src` and check each hit near `goto(` or `replaceState(`. Each one must be cleared in an `$effect` or `onMount` cleanup and in `beforeNavigate`, and its callback must check the route that scheduled it. A missing cancel rewrites the next page's address bar. The rule and an example are in `runes-ssr.md`.
+- Navigation drill: type in a search box that writes the URL after a delay, navigate to another page before the delay ends, and confirm the address bar keeps the new page's path and its links still work.
+
 ## Output shape
 
 Group findings by the sections above, each with file:line, the failure it causes in production, and the fix. Prefer a few high-confidence findings with reproductions over a long speculative list.

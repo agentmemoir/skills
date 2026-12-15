@@ -1,21 +1,20 @@
 ---
 name: svelte5-static-runes
 description: >-
-  Build, migrate, or review static (no server) Svelte 5 apps using runes
-  ($state, $derived, $effect, $props, $bindable) instead of legacy Svelte 4
-  reactivity (export let, reactive dollar-colon statements, stores-as-default).
-  Use whenever I mention Svelte 5, runes, a "static Svelte site",
-  "Svelte SPA", "SvelteKit static site"/"adapter-static"/prerendered
-  SvelteKit, deploying Svelte to GitHub Pages/Netlify/Cloudflare
-  Pages/S3/any CDN, or converting Svelte 4 code (export let, on:click,
-  writable stores) to Svelte 5. Also use when UI state lives in the URL
-  (tabs, filters, search params, query string) or I mention shallow routing
-  or page.url going stale.
-  Also use when writing or reviewing .svelte files that must ship with no
-  backend, to flag accidental server-only SvelteKit files
-  (+page.server.js, +server.js, form actions) or exposed secrets, and to
-  apply the bundled XSS/CSP/secrets security checklist. Trigger even for a
-  bare pasted .svelte file or a vague "make this a static site" request.
+  Use for Svelte 5 tasks with no server; for a server at request time, load
+  svelte5-ssr-runes instead. Build, migrate, or review static (no server) Svelte
+  5 apps using runes ($state, $derived, $effect, $props, $bindable) instead of
+  legacy Svelte 4 reactivity (export let, reactive dollar-colon statements,
+  stores-as-default). Use whenever I mention Svelte 5, SvelteKit, runes, a
+  "static Svelte site", "SvelteKit static site"/"adapter-static"/prerendered
+  SvelteKit, deploying Svelte to GitHub Pages/Netlify/Cloudflare Pages/S3/any
+  CDN, or converting Svelte 4 code (export let, on:click, writable stores) to
+  Svelte 5. Also use when UI state lives in the URL (tabs, filters, search
+  params), when a timer or debounce writes the URL (goto, replaceState), or when
+  I mention shallow routing or page.url going stale. Also use when reviewing
+  .svelte files that must ship with no backend (+page.server.js, +server.js,
+  form actions) or with exposed secrets. Trigger even for a bare pasted .svelte
+  file.
 category: web
 title: Svelte5 static runes
 summary: >-
@@ -95,6 +94,7 @@ Tabs, filters, sort order, and pagination are URL state, not component state. Ge
 5. **Write the URL in the event handler, never in an `$effect`.** An effect that writes the URL re-runs on its own change: loops, duplicate history entries, work after paint.
 6. **Prefer a real navigation for UI that must react now.** `goto(url, { replace: true, reset: false })` in 3.x (`{ replaceState: true, noScroll: true, keepFocus: true }` in 2.x). Use `goto(url, { shallow: true })` (3.x) or `replaceState(url, state)` (2.x) only when the page must stay rendered and you accept that `page.url` still describes it.
 7. **Keep one canonical URL.** Delete params that hold their default, and use replace rather than push so the back button does not collect duplicate views.
+8. **Cancel deferred URL writes on navigation.** Every timer, debounce and pending `goto` or `replaceState` is cancelled on teardown and in `beforeNavigate`, and does nothing if its route is no longer rendered. Otherwise a write that fires after the user navigated away rewrites the new page's address bar. Example and audit: [references/url-state.md](references/url-state.md).
 
 ## Step 4 — Apply the security checklist
 

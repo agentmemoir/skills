@@ -1,17 +1,19 @@
 ---
 name: svelte5-ssr-runes
 description: >-
-  Build, migrate, or review server-rendered Svelte 5 apps using runes
-  ($state, $derived, $effect, $props, $bindable) with SvelteKit SSR
+  Build, migrate, or review server-rendered Svelte 5 apps using runes ($state,
+  $derived, $effect, $props, $bindable) with SvelteKit SSR
   (adapter-auto/node/cloudflare/vercel/netlify) or plain Vite SSR using
-  svelte/server render() and hydrate(). Use whenever I mention Svelte 5
-  SSR, server-side rendering, SvelteKit load functions, +page.server.js,
-  +layout.server.js, hooks.server.js, form actions, streaming SSR, CSP nonces,
-  hydration mismatches, or request-scoped state. Also use to review .svelte and
-  server files for SSR-safety bugs: effects that never run on the server,
-  module-level state leaking between users, non-deterministic render values,
-  and secrets reaching the client. Trigger even on a bare pasted component that
-  "renders differently on the server and client".
+  svelte/server render() and hydrate(). Use for every Svelte 5 or SvelteKit task
+  that has a server at request time. If the app ships with no server, load
+  svelte5-static-runes instead. Use whenever I mention Svelte 5 SSR, server-side
+  rendering, SvelteKit load functions, +page.server.js, +layout.server.js,
+  hooks.server.js, form actions, streaming SSR, CSP nonces, hydration
+  mismatches, or request-scoped state. Also use to review .svelte and server
+  files for SSR-safety bugs: effects that never run on the server, module-level
+  state leaking between users, non-deterministic render values, and secrets
+  reaching the client. Trigger even on a bare pasted component that "renders
+  differently on the server and client".
 category: web
 title: Svelte5 SSR runes
 summary: >-
@@ -148,6 +150,10 @@ In plain Svelte SSR (no SvelteKit), `$app/environment` is unavailable — use `t
 - After navigation, `data` updates without recreating the component: derive from it (`$derived`) instead of copying it into non-reactive locals.
 
 Async SSR (`await` in components) and remote functions are still experimental as of Svelte 5.57 / SvelteKit 2.7x (September 2026). Do not enable `compilerOptions.experimental.async` in production code unless I explicitly ask; the exact status and opt-in are in [references/runes-ssr.md](references/runes-ssr.md).
+
+### Cancel deferred URL writes on navigation
+
+A debounce or timer that calls `goto` or `replaceState` must be cancelled when its component is torn down and in `beforeNavigate`, and must do nothing when it fires on a page other than the one that scheduled it. Otherwise a write made after the user has navigated away rewrites the address bar of the page now shown, and links to that path do nothing. The rule and an example are in [references/runes-ssr.md](references/runes-ssr.md); the audit is in [references/ssr-review.md](references/ssr-review.md).
 
 ## Step 6 — Apply the SSR security rules
 
