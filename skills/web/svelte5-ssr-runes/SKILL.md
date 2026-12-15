@@ -151,6 +151,10 @@ In plain Svelte SSR (no SvelteKit), `$app/environment` is unavailable — use `t
 
 Async SSR (`await` in components) and remote functions are still experimental as of Svelte 5.57 / SvelteKit 2.7x (September 2026). Do not enable `compilerOptions.experimental.async` in production code unless I explicitly ask; the exact status and opt-in are in [references/runes-ssr.md](references/runes-ssr.md).
 
+### Cancel deferred URL writes on navigation
+
+A debounce or timer that calls `goto` or `replaceState` must be cancelled when its component is torn down and in `beforeNavigate`, and must do nothing when it fires on a page other than the one that scheduled it. Otherwise a write made after the user has navigated away rewrites the address bar of the page now shown, and links to that path do nothing. The rule and an example are in [references/runes-ssr.md](references/runes-ssr.md); the audit is in [references/ssr-review.md](references/ssr-review.md).
+
 ## Step 6 — Apply the SSR security rules
 
 1. **Secrets stay private.** `$env/static/private` / `$env/dynamic/private` are server-only; only `PUBLIC_`-prefixed vars reach the browser. Imports from `$lib/server/` and `*.server.js` throw if a component pulls them in.

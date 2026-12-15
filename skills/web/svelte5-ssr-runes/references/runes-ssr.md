@@ -161,6 +161,53 @@ Notes:
 - Keep `load` pure. Writing to a module store inside `load` is a per-process leak, exactly like the module-level `$state` case.
 - `getRequestEvent()` from `$app/server` lets shared server helpers (like auth guards) access `locals`, `url`, and `cookies` without passing `event` around.
 
+## Deferred URL writes on navigation
+
+A timer or debounce that writes the URL (`goto`, `replaceState`, `history.replaceState`) outlives the page that scheduled it. The write runs only in the browser, so the cleanup is client-side. Three rules:
+
+- cancel every pending write when the component is torn down (an `$effect` cleanup or an `onMount` cleanup);
+- cancel every pending write in `beforeNavigate`;
+- do nothing when the timer fires if the route that scheduled it is no longer rendered.
+
+Without these, a 300 ms debounced `replaceState` that fires after the user opened another page rewrites that page's address bar. The address bar then shows the old path, the router treats it as the current page, and links to it do nothing.
+
+```svelte
+<script>
+  import { beforeNavigate, goto } from '$app/navigation';
+  import { page } from '$app/state';
+
+  let query = $state('');                 // draft text: written to the URL, never copied back from it
+  let timer;
+  let scheduledOn;
+
+  function cancel() {
+    clearTimeout(timer);
+    timer = undefined;
+  }
+
+  function onInput(event) {
+    query = event.currentTarget.value;
+    cancel();
+    scheduledOn = page.route.id;          // the route that owns this write
+    timer = setTimeout(() => {
+      timer = undefined;
+      if (page.route.id !== scheduledOn) return;   // another page is rendered now
+      const url = new URL(page.url);
+      if (query) url.searchParams.set('q', query);
+      else url.searchParams.delete('q');
+      goto(url, { replace: true, reset: false });
+    }, 300);
+  }
+
+  beforeNavigate(cancel);                 // a navigation drops the pending write
+  $effect(() => cancel);                  // unmounting drops it too
+</script>
+
+<input value={query} oninput={onInput} />
+```
+
+In 2.x the `goto` options are `{ replaceState: true, noScroll: true, keepFocus: true }`. Plain Svelte SSR has no router, so teardown is the only cancel point there.
+
 ## Plain Svelte SSR (no SvelteKit)
 
 Svelte exposes the SSR pieces directly for existing backends. This is what SvelteKit does for you, so use these only when SvelteKit is not in the picture.
