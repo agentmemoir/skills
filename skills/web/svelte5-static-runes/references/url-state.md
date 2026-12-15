@@ -63,6 +63,53 @@ An effect that writes the URL re-runs on the state it just changed, which produc
 </script>
 ```
 
+## Cancel deferred URL writes on navigation
+
+A debounce or timer that writes the URL outlives the page that scheduled it. A 300 ms debounced `replaceState` that fires after the user has opened another page rewrites that page's address bar. The address bar then shows the old path, the router treats that path as the current page, and links to it do nothing.
+
+Every timer, debounce and pending URL write (`replaceState`, `history.replaceState`, `goto`) must:
+
+- be cancelled on teardown, in an `$effect` cleanup or an `onMount` cleanup;
+- be cancelled in `beforeNavigate` (SvelteKit only; a plain Vite app has no such hook, so teardown is enough);
+- do nothing when it fires if the route that scheduled it is no longer the rendered one.
+
+```svelte
+<script>
+  import { beforeNavigate, goto } from '$app/navigation';
+  import { page } from '$app/state';
+
+  let query = $state('');                 // draft text: written to the URL, never copied back from it
+  let timer;
+  let scheduledOn;
+
+  function cancel() {
+    clearTimeout(timer);
+    timer = undefined;
+  }
+
+  function onInput(event) {
+    query = event.currentTarget.value;
+    cancel();
+    scheduledOn = page.route.id;          // the route that owns this write
+    timer = setTimeout(() => {
+      timer = undefined;
+      if (page.route.id !== scheduledOn) return;   // another page is rendered now: drop the write
+      const url = new URL(page.url);
+      if (query) url.searchParams.set('q', query);
+      else url.searchParams.delete('q');
+      goto(url, { replace: true, reset: false });
+    }, 300);
+  }
+
+  beforeNavigate(cancel);                 // a navigation drops the pending write
+  $effect(() => cancel);                  // unmounting drops it too
+</script>
+
+<input value={query} oninput={onInput} />
+```
+
+The route check guards a write that fires after the page changed by another path. In 2.x the `goto` options are `{ replaceState: true, noScroll: true, keepFocus: true }`.
+
 ## One module owns URL reads and writes
 
 Three components each building a query string is how params get dropped. Put both directions in one `.svelte.ts` module, and build every new URL from the freshest source so earlier params survive:
@@ -110,6 +157,7 @@ grep -rn "history\.\(push\|replace\)State" src   # outside your url-state module
 grep -rn "page\.url" src                         # each read must sit in $derived or a handler, never a one-time $state init
 grep -rn "location\.href" src                    # only valid in plain Vite, or 2.x after a shallow write
 grep -rn "goto(" src                             # check replace/reset options and that url is built from visibleUrl()
+grep -rn -C 8 -E "setTimeout|debounce" src   # a timer near replaceState or goto is a deferred URL write: confirm it is cancelled
 ```
 
 Then answer, from the diff: which single module owns URL writes, and what does the tab bar derive from when a shallow write has already happened?

@@ -12,6 +12,14 @@ npx skills add agentmemoir/skills --all --global -y
 
 `--all` is shorthand for `--skill '*' --agent '*' -y`: all skills, all agents, no prompts. `--global` installs to `~/.agents/skills/` (symlinked into each agent) instead of the current project. Each skill's `Say:` line below shows how to invoke it once installed.
 
+### Svelte 5 instruction
+
+To have agents load the matching Svelte 5 skill before any Svelte work, add this line to the project's `AGENTS.md` or `CLAUDE.md`:
+
+```text
+Before any Svelte 5 or SvelteKit work, load svelte5-static-runes (static) or svelte5-ssr-runes (server-rendered).
+```
+
 <!-- BEGIN GENERATED: skills index -->
 
 ## Categories

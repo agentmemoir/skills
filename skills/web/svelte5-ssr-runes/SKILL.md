@@ -1,17 +1,19 @@
 ---
 name: svelte5-ssr-runes
 description: >-
-  Build, migrate, or review server-rendered Svelte 5 apps using runes
-  ($state, $derived, $effect, $props, $bindable) with SvelteKit SSR
+  Build, migrate, or review server-rendered Svelte 5 apps using runes ($state,
+  $derived, $effect, $props, $bindable) with SvelteKit SSR
   (adapter-auto/node/cloudflare/vercel/netlify) or plain Vite SSR using
-  svelte/server render() and hydrate(). Use whenever I mention Svelte 5
-  SSR, server-side rendering, SvelteKit load functions, +page.server.js,
-  +layout.server.js, hooks.server.js, form actions, streaming SSR, CSP nonces,
-  hydration mismatches, or request-scoped state. Also use to review .svelte and
-  server files for SSR-safety bugs: effects that never run on the server,
-  module-level state leaking between users, non-deterministic render values,
-  and secrets reaching the client. Trigger even on a bare pasted component that
-  "renders differently on the server and client".
+  svelte/server render() and hydrate(). Use for every Svelte 5 or SvelteKit task
+  that has a server at request time. If the app ships with no server, load
+  svelte5-static-runes instead. Use whenever I mention Svelte 5 SSR, server-side
+  rendering, SvelteKit load functions, +page.server.js, +layout.server.js,
+  hooks.server.js, form actions, streaming SSR, CSP nonces, hydration
+  mismatches, or request-scoped state. Also use to review .svelte and server
+  files for SSR-safety bugs: effects that never run on the server, module-level
+  state leaking between users, non-deterministic render values, and secrets
+  reaching the client. Trigger even on a bare pasted component that "renders
+  differently on the server and client".
 category: web
 title: Svelte5 SSR runes
 summary: >-
