@@ -1,8 +1,8 @@
 {
   "repo": "blader/humanizer",
-  "ref": "main",
-  "version": "3.1.0",
-  "commit": "225a6f39ac85f76ee48dbad772ea4abe4ed6c9d8",
-  "sha256": "0612f1dfb1672b0ea9b97e139bf1f06cabe98d8b27424fe8ff01e1fb4cc99cad",
-  "synced": "2026-10-16"
+  "ref": "v5.0.0",
+  "version": "5.0.0",
+  "commit": "a7d8ee075f06e624024beac0d4485b179a5e16ab",
+  "sha256": "27056f29f711f28d4f397cb2d8df448f96fac1fa52d1cf90da4feee17690ff62",
+  "synced": "2026-12-19"
 }
