@@ -86,10 +86,10 @@ async function get(url, { json = false } = {}) {
  */
 function extractCatalog(skillMd) {
   const lines = skillMd.split("\n");
-  const start = lines.findIndex((l) => /^## Why AI text sounds the way it does\s*$/.test(l));
-  const end = lines.findIndex((l) => /^## Source\s*$/.test(l));
+  const start = lines.findIndex((l) => /^## (?:Why AI text sounds the way it does|Start with the reader)\s*$/.test(l));
+  const end = lines.findIndex((l) => /^## Sources?\s*$/.test(l));
   if (start === -1 || end === -1 || end <= start) {
-    throw new Error("upstream layout changed: could not find the catalog boundaries (expected '## Why AI text…' … '## Source')");
+    throw new Error("upstream layout changed: could not find the catalog boundaries (expected '## Why AI text…' or '## Start with the reader' … '## Source' or '## Sources')");
   }
   const body = lines
     .slice(start, end)
