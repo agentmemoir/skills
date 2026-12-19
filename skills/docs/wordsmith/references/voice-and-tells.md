@@ -15,7 +15,7 @@ The catalog below is **generated** — never edit it by hand. Advisory prose aro
 
 | | |
 |---|---|
-| Source | [blader/humanizer](https://github.com/blader/humanizer) — MIT, © 2025 Siqi Chen. Patterns derive from Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) |
+| Source | [blader/humanizer](https://github.com/blader/humanizer) — MIT, © 2025 Siqi Chen. Patterns derive from Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) and from edits to real drafts (upstream v5.0.0 Sources) |
 | Verbatim snapshot | `references/upstream/humanizer-<version>.SKILL.md` (the pin's version, commit, and digest are in the generated marker below) |
 | License we must keep | `references/upstream/humanizer-LICENSE.txt` |
 | Regenerate | `npm run sync:humanizer` — rebuilds the region from the pinned snapshot |
@@ -39,7 +39,7 @@ Read this before flagging. Double-flagging the same sentence for S and H makes t
 | H11 passive voice, missing subject | **S1** (second person, active, present) | Same failure, two vocabularies. Prefer S1 on docs pages; H11 matters in prose sections where S1 doesn't apply. |
 | H9 stacked qualifiers | **S2** (one idea, three sentences) | S2 is structural; H9 is the sentence-level symptom. Quote both only when a paragraph fails both. |
 | H19 bold as decoration | **S11** (scanning: bold sparingly) | S11 permits functional bold; H19 removes decorative bold. Cite H19 when the bold survives the S11 test. |
-| H16 sales language | **S3** (reader's words), README gate ("no adjective a benchmark could fail") | H16 extends the ban to metaphors and urgency, not just adjectives. |
+| H16 sales language | **S3** (reader's words), README gate ("no adjective a benchmark could fail") | H16 covers praise phrases and promotional framing (e.g. "nestled in the heart of"). It keeps a call to action when the page's purpose needs one. |
 | H13 inflated significance | **S23/S24** (delete docs debt, cut what can't be acted on) | Docs rarely have a "Future Outlook" section — when they do, delete it under S23 rather than rewriting it under H13. |
 
 **Everything else is net-new.** S1–S28 never mentioned not-X-but-Y contrasts, one-line closers, staged open-ups, triads, dashes, hyphenated pairs, vague association, shallow -ing phrases, borrowed authority, copula avoidance, decorative headings, smart quotes, chatbot residue, knowledge-limit disclaimers, headings repeated in the first line, writing about the document, or replies that re-explain what the reader knows.
@@ -56,12 +56,14 @@ Documentation trips structural tells on purpose. Where the catalog and this tabl
 | **H19 bold**, **H20 headings** | functional headings (**S8**, **S11**) and bold used as the scanning target for a flag or value | docs need both. Flag only decoration: a heading that names a vibe, bold on every list item |
 | **H22 chatbot residue**, **H25 writing about the document** | the front-loaded outcome sentence (**S9**) and roadmaps that tell the reader where a procedure is going | "This page shows you how to rotate a key" is required, not residue. It becomes a tell only when the sentence says nothing about the *subject*. |
 | **H1 not-X-but-Y** | explanation pages naming a real trade-off ("delivery is at-least-once, not exactly-once") | keep the contrast when it carries information; flag it when it only adds weight |
+| **H9** stacked qualifiers | safety notices, legal conditions, stated uncertainty, corrections | upstream keeps these qualifiers because removing them changes what the reader is told |
+| **H25** writing about the document | provenance (sources, dates checked) and methods needed to reproduce a result | upstream keeps these; they are information the reader needs, not narration |
 
 Also exempt for the same reason: quotations, titles, proper names, error strings, and code comments quoted as evidence. And a page describing a removed feature is deleted under **S23**, not humanized.
 
 ## Keep on purpose (goes in "what was deliberately NOT done")
 
-Upstream's *keep* list, in our vocabulary. When you keep one of these, say so with the H-number you declined to apply:
+Wordsmith's keep list. It came from humanizer v3.1.0, which v5.0.0 dropped from the upstream text; the change log uses these categories, so it stays. When you keep one of these, say so with the H-number you declined to apply:
 
 - a specific, unusual detail that a generalisation would have smoothed away
 - mixed feelings or unresolved tension the writer can't fully explain
@@ -69,7 +71,9 @@ Upstream's *keep* list, in our vocabulary. When you keep one of these, say so wi
 - a first-person judgement the writer can explain
 - a genuine aside, parenthetical, or self-correction
 
-## When not to act (upstream's brake, kept deliberately)
+## When not to act (wordsmith's rules)
+
+Humanizer v3.1.0 carried a brake paragraph here, and v5.0.0 removed it. Wordsmith keeps these rules on purpose.
 
 - One tell alone can be the writer's choice. **Several together are the safeguard** — that is what makes an edit defensible instead of a style preference.
 - Leave a watched phrase alone inside a quotation, a title, a proper name, or a passage that *discusses* the phrase rather than using it.
