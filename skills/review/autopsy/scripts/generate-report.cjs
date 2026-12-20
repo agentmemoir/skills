@@ -74,6 +74,37 @@ function normalizeVerificationClass(classification) {
   return { name: c || 'Unknown', class: 'b-amber' };
 }
 
+// Icon shapes for this report, drawn here so the report loads no script from a CDN.
+// Each shape sits on a 24x24 grid and is stroked with currentColor.
+const ICON_SHAPES = {
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  'circle-check': '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/>',
+  'circle-x': '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+  'circle-alert': '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>',
+  'circle-minus': '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
+  minus: '<path d="M5 12h14"/>',
+  'triangle-alert': '<path d="M12 3.5L21.5 20h-19z"/><path d="M12 10v4.5M12 17.5v.01"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/>',
+  pause: '<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.5"/>',
+};
+// Icon names used by the report, mapped to a shape above. Unknown names get "info".
+const ICON_KEY = {
+  check: 'check', 'check-circle-2': 'circle-check', 'circle-check': 'circle-check', sparkles: 'check',
+  'circle-x': 'circle-x', 'octagon-x': 'circle-x', 'circle-alert': 'circle-alert', 'octagon-alert': 'triangle-alert',
+  'triangle-alert': 'triangle-alert', 'circle-minus': 'circle-minus', minus: 'minus', info: 'info',
+  'circle-help': 'info', 'pause-circle': 'pause', clock: 'clock', 'rotate-ccw': 'clock', settings: 'settings',
+  target: 'target', telescope: 'target', 'clipboard-check': 'check', 'search-check': 'check', 'thumbs-up': 'check',
+};
+function inlineIcons(html) {
+  return html.replace(/<i data-icon="([a-z0-9-]+)" class="ic([^"]*)"><\/i>/g, (_, name, extra) => {
+    const shape = ICON_SHAPES[ICON_KEY[name] || 'info'];
+    return `<svg class="ic${extra}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shape}</svg>`;
+  });
+}
+
 function renderReportHtml(data, options = {}) {
   const subject = data.subject || data.title || data.review_of || 'Work under review';
   const displaySubject = subject.startsWith('Autopsy of:') ? subject : `Autopsy of: ${subject}`;
@@ -194,7 +225,7 @@ function renderReportHtml(data, options = {}) {
     if (standards.length === 0) return '';
     const lis = standards.map(s => `        <li>${escapeHtml(typeof s === 'string' ? s : JSON.stringify(s))}</li>`).join('\n');
     return `    <section id="standard">
-      <h2 class="sh"><i data-lucide="target" class="ic"></i>What this was judged against</h2>
+      <h2 class="sh"><i data-icon="target" class="ic"></i>What this was judged against</h2>
       <ul class="dash">
 ${lis}
       </ul>
@@ -207,10 +238,10 @@ ${lis}
     const preText = `${satisfiedCount} of ${requirements.length} requirements fully satisfied`;
     const rows = requirements.map(r => {
       const st = normalizeReqStatus(r.status);
-      const iconTag = st.icon ? `<i data-lucide="${st.icon}" class="ic"></i>` : '';
+      const iconTag = st.icon ? `<i data-icon="${st.icon}" class="ic"></i>` : '';
       const badgeClass = st.class ? `badge ${st.class}` : 'badge';
       const severity = r.severity ? `<span class="badge">${escapeHtml(r.severity)}</span>` : '<span class="badge">—</span>';
-      const fixedBadge = r.fixed === true ? ' <span class="badge b-green"><i data-lucide="check" class="ic"></i>Fixed</span>' : '';
+      const fixedBadge = r.fixed === true ? ' <span class="badge b-green"><i data-icon="check" class="ic"></i>Fixed</span>' : '';
       return `            <tr>
               <td>${escapeHtml(r.requirement || r.name || '')}</td>
               <td><span class="${badgeClass}">${iconTag}${escapeHtml(st.name)}</span>${fixedBadge}</td>
@@ -220,7 +251,7 @@ ${lis}
     }).join('\n');
 
     return `    <section id="coverage">
-      <h2 class="sh"><i data-lucide="clipboard-check" class="ic"></i>Requirement coverage</h2>
+      <h2 class="sh"><i data-icon="clipboard-check" class="ic"></i>Requirement coverage</h2>
       <p class="pre">${escapeHtml(preText)}</p>
       <div class="card tw">
         <table>
@@ -247,7 +278,7 @@ ${rows}
     const badgesHtml = isFixed
       ? `<div class="ibadges">
               <span class="badge ${badgeClass}"><span class="dot"></span>${badgeLabel}</span>
-              <span class="badge b-green"><i data-lucide="check" class="ic"></i>Fixed</span>
+              <span class="badge b-green"><i data-icon="check" class="ic"></i>Fixed</span>
             </div>`
       : `<span class="badge ${badgeClass}"><span class="dot"></span>${badgeLabel}</span>`;
 
@@ -259,7 +290,7 @@ ${rows}
     const fixNoteHtml = isFixed
       ? `
             <div class="fix-note">
-              <p class="fl"><i data-lucide="check" class="ic"></i>Resolution: What was done</p>
+              <p class="fl"><i data-icon="check" class="ic"></i>Resolution: What was done</p>
               <p>${escapeHtml(commentaryText || 'Addressed as proposed.')}</p>
             </div>`
       : '';
@@ -290,7 +321,7 @@ ${rows}
     const cnt = String(criticalIssues.length).padStart(2, '0');
     const cards = criticalIssues.map(i => renderIssueCard(i, 'b-red', 'Critical')).join('\n');
     return `    <section id="critical">
-      <h2 class="sh"><i data-lucide="octagon-alert" class="ic c-red"></i>Critical <span class="cnt">${cnt}</span></h2>
+      <h2 class="sh"><i data-icon="octagon-alert" class="ic c-red"></i>Critical <span class="cnt">${cnt}</span></h2>
       <p class="lede">Address these before considering the work done.</p>
       <div class="stack">
 ${cards}
@@ -303,7 +334,7 @@ ${cards}
     const cnt = String(importantIssues.length).padStart(2, '0');
     const cards = importantIssues.map(i => renderIssueCard(i, 'b-amber', 'Important')).join('\n');
     return `    <section id="important">
-      <h2 class="sh"><i data-lucide="triangle-alert" class="ic c-amber"></i>Important <span class="cnt">${cnt}</span></h2>
+      <h2 class="sh"><i data-icon="triangle-alert" class="ic c-amber"></i>Important <span class="cnt">${cnt}</span></h2>
       <p class="lede">Usable as is. These would materially improve it.</p>
       <div class="stack">
 ${cards}
@@ -316,7 +347,7 @@ ${cards}
     const cnt = String(minorIssues.length).padStart(2, '0');
     const cards = minorIssues.map(i => renderIssueCard(i, 'b-blue', 'Minor')).join('\n');
     return `    <section id="minor">
-      <h2 class="sh"><i data-lucide="info" class="ic c-sky"></i>Minor <span class="cnt">${cnt}</span></h2>
+      <h2 class="sh"><i data-icon="info" class="ic c-sky"></i>Minor <span class="cnt">${cnt}</span></h2>
       <p class="lede">Worth considering. Unlikely to change the substantive result.</p>
       <div class="stack">
 ${cards}
@@ -328,7 +359,7 @@ ${cards}
     if (dismissedItems.length === 0) return '';
     const lis = dismissedItems.map(d => `        <li>${escapeHtml(d)}</li>`).join('\n');
     return `    <section id="dismissed">
-      <h2 class="sh"><i data-lucide="circle-check" class="ic"></i>Considered and dismissed</h2>
+      <h2 class="sh"><i data-icon="circle-check" class="ic"></i>Considered and dismissed</h2>
       <ul class="dash dim">
 ${lis}
       </ul>
@@ -349,7 +380,7 @@ ${lis}
     }).join('\n');
 
     return `    <section id="verification">
-      <h2 class="sh"><i data-lucide="search-check" class="ic"></i>External verification</h2>
+      <h2 class="sh"><i data-icon="search-check" class="ic"></i>External verification</h2>
       <div class="stack">
 ${rows}
       </div>
@@ -369,7 +400,7 @@ ${rows}
     }).join('\n');
 
     return `    <section id="unknowns">
-      <h2 class="sh"><i data-lucide="circle-help" class="ic"></i>What remains unknown</h2>
+      <h2 class="sh"><i data-icon="circle-help" class="ic"></i>What remains unknown</h2>
       <div class="stack">
 ${cards}
       </div>
@@ -380,7 +411,7 @@ ${cards}
     if (strengths.length === 0) return '';
     const lis = strengths.map(s => `        <li>${escapeHtml(s)}</li>`).join('\n');
     return `    <section id="strengths">
-      <h2 class="sh"><i data-lucide="thumbs-up" class="ic c-green"></i>Strongest aspects</h2>
+      <h2 class="sh"><i data-icon="thumbs-up" class="ic c-green"></i>Strongest aspects</h2>
       <ul class="dash">
 ${lis}
       </ul>
@@ -394,13 +425,13 @@ ${lis}
 
     return `    <section id="process" class="cols2">
       <div>
-        <h2 class="sub"><i data-lucide="rotate-ccw" class="ic"></i>Regrets</h2>
+        <h2 class="sub"><i data-icon="rotate-ccw" class="ic"></i>Regrets</h2>
         <ul class="list">
 ${regretsLis || '          <li>None noted</li>'}
         </ul>
       </div>
       <div>
-        <h2 class="sub"><i data-lucide="settings" class="ic"></i>Process changes for next time</h2>
+        <h2 class="sub"><i data-icon="settings" class="ic"></i>Process changes for next time</h2>
         <ul class="list">
 ${processLis || '          <li>None noted</li>'}
         </ul>
@@ -415,13 +446,13 @@ ${processLis || '          <li>None noted</li>'}
 
     return `    <section id="plans" class="cols2">
       <div class="card pad">
-        <h2 class="sub"><i data-lucide="clock" class="ic"></i>If given one hour</h2>
+        <h2 class="sub"><i data-icon="clock" class="ic"></i>If given one hour</h2>
         <ol class="list num">
 ${oneHrLis || '          <li>No immediate changes required</li>'}
         </ol>
       </div>
       <div class="card pad">
-        <h2 class="sub"><i data-lucide="telescope" class="ic"></i>With unlimited resources</h2>
+        <h2 class="sub"><i data-icon="telescope" class="ic"></i>With unlimited resources</h2>
         <ul class="list">
 ${unlimitedLis || '          <li>No major redesigns indicated</li>'}
         </ul>
@@ -446,8 +477,8 @@ ${unlimitedLis || '          <li>No major redesigns indicated</li>'}
   const tocLinks = toc.map(t => `      <a href="#${t.id}">${t.label}</a>`).join('\n');
 
     const closingIcon = totalFixed > 0
-      ? '<i data-lucide="check-circle-2" class="ic c-green"></i>'
-      : '<i data-lucide="pause-circle" class="ic"></i>';
+      ? '<i data-icon="check-circle-2" class="ic c-green"></i>'
+      : '<i data-icon="pause-circle" class="ic"></i>';
 
     const closingTitle = totalFixed > 0
       ? (totalFixed === totalIssues ? 'All identified issues have been fixed.' : `${totalFixed} issue(s) marked fixed.`)
@@ -457,14 +488,13 @@ ${unlimitedLis || '          <li>No major redesigns indicated</li>'}
       ? 'Fixes have been applied to the work and recorded in findings.json. Review the updated report or specify any remaining items to address.'
       : 'This report only diagnoses. Tell me which issues to fix: all of them, just the critical ones, specific items by number, or none. I will apply exactly that.';
 
-    return `<!doctype html>
+    return inlineIcons(`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Autopsy report: ${escapeHtml(subject)}</title>
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
 ${cssBlock}
 </head>
 <body>
@@ -475,7 +505,7 @@ ${cssBlock}
     <p class="eyebrow">Autopsy</p>
     <h1>${escapeHtml(displaySubject)}</h1>
     <div class="vline">
-      <span class="badge ${verdictObj.class}"><i data-lucide="${verdictObj.icon}" class="ic"></i>${escapeHtml(verdictObj.name)}</span>
+      <span class="badge ${verdictObj.class}"><i data-icon="${verdictObj.icon}" class="ic"></i>${escapeHtml(verdictObj.name)}</span>
       <span class="mono">${escapeHtml(countsSummary)}</span>
     </div>
     <p class="sum">${escapeHtml(justification)}</p>
@@ -515,9 +545,6 @@ ${sections}
 </div>
 
 <script>
-if (typeof lucide !== 'undefined' && lucide && typeof lucide.createIcons === 'function') {
-  lucide.createIcons();
-}
 (function () {
   var links = [].slice.call(document.querySelectorAll('.toc a[href^="#"]'));
   if (!links.length || !('IntersectionObserver' in window)) return;
@@ -538,7 +565,7 @@ if (typeof lucide !== 'undefined' && lucide && typeof lucide.createIcons === 'fu
 </script>
 </body>
 </html>
-`;
+`);
 }
 
 function resolveAssetPath(relPath) {
@@ -703,7 +730,7 @@ async function runSelfCheck() {
     if (html.includes('id="important"')) {
       throw new Error('Self-check failed: empty important section should have been omitted');
     }
-    if (!html.includes('is-fixed') || !html.includes('badge b-green"><i data-lucide="check" class="ic"></i>Fixed')) {
+    if (!html.includes('is-fixed') || !/badge b-green"><svg[^>]*>[\s\S]*?<\/svg>Fixed/.test(html)) {
       throw new Error('Self-check failed: fixed visual cues missing');
     }
     if (!html.includes('Wrap JSON.parse in try/catch block')) {
