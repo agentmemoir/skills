@@ -8,7 +8,6 @@
       "name": "agentmemoir-skills",
       "source": "./",
       "description": "Agent skills collection by agentmemoir.",
-      "strict": false,
       "skills": [
         "./skills/code/python-subprocess-and-concurrency",
         "./skills/code/rust-flaky-test-investigator",

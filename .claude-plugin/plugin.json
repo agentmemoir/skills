@@ -1,0 +1,45 @@
+{
+  "name": "agentmemoir-skills",
+  "description": "Agent skills collection by agentmemoir.",
+  "author": {
+    "name": "agentmemoir",
+    "url": "https://github.com/agentmemoir"
+  },
+  "homepage": "https://github.com/agentmemoir/skills#readme",
+  "repository": "https://github.com/agentmemoir/skills",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "agents",
+    "claude-code"
+  ],
+  "skills": [
+    "./skills/code/python-subprocess-and-concurrency",
+    "./skills/code/rust-flaky-test-investigator",
+    "./skills/code/rust-test-best-practices",
+    "./skills/code/sql-guidelines",
+    "./skills/docs/philosophy",
+    "./skills/docs/tidy",
+    "./skills/docs/wordsmith",
+    "./skills/engineering/bugster",
+    "./skills/engineering/debloat",
+    "./skills/engineering/verification-antipattern",
+    "./skills/portability/noexec-coding",
+    "./skills/portability/noexec-python",
+    "./skills/portability/noexec-rust",
+    "./skills/review/autopsy",
+    "./skills/review/modernizer",
+    "./skills/review/review",
+    "./skills/review/tracer",
+    "./skills/web/paraglide-svelte5-best-practices",
+    "./skills/web/svelte5-ssr-runes",
+    "./skills/web/svelte5-static-runes",
+    "./skills/workflow/blueprint",
+    "./skills/workflow/maestro",
+    "./skills/workflow/oracle",
+    "./skills/workflow/prism",
+    "./skills/workflow/probe",
+    "./skills/workflow/progress",
+    "./skills/workflow/retro"
+  ]
+}
