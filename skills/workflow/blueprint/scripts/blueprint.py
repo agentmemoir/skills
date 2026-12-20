@@ -478,6 +478,26 @@ def resolve_repo_root(start_dir: Optional[Path] = None) -> Path:
     return Path.cwd().resolve()
 
 
+_SAFE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ -]*$")
+
+
+def check_name(value: str, what: str) -> str:
+    """Refuse owner, repo and product names that could leave the central folder."""
+    if not _SAFE_NAME.match(value):
+        raise ValueError(f"unsafe {what} name: {value!r}")
+    return value
+
+
+def _symlink_on_path(path: Path, root: Path) -> bool:
+    """True when the path, or a folder between root and path, is a symbolic link."""
+    cur = root
+    for part in path.relative_to(root).parts:
+        cur = cur / part
+        if cur.is_symlink():
+            return True
+    return False
+
+
 def get_git_remote_slug(repo_root: Path) -> Tuple[str, str]:
     """Extract owner and repo name from git remote origin."""
     try:
@@ -492,7 +512,9 @@ def get_git_remote_slug(repo_root: Path) -> Tuple[str, str]:
         # Handle git@github.com:owner/repo.git or https://github.com/owner/repo.git
         m = re.search(r"[:/]([^/]+)/([^/]+?)(?:\.git)?$", url)
         if m:
-            return m.group(1), m.group(2)
+            return check_name(m.group(1), "owner"), check_name(m.group(2), "repo")
+    except ValueError:
+        raise
     except Exception:
         pass
     return "local", repo_root.name
@@ -535,6 +557,15 @@ def sync_suite(suite_dir: Path, repo_root: Optional[Path] = None) -> Dict[str, i
             raise
         raise ValueError(f"local_dir escapes repository root: {local_dir_rel}")
 
+    # Refuse symbolic links on either side: a link would make the copy read from, or
+    # write to, a path outside the repository.
+    for p in suite_dir.rglob("*"):
+        if p.is_symlink():
+            raise ValueError(f"refusing to sync a symbolic link from the suite: {p.relative_to(suite_dir)}")
+    if target_dir.exists():
+        for p in target_dir.rglob("*"):
+            if p.is_symlink():
+                raise ValueError(f"refusing to write through a symbolic link: {p.relative_to(target_dir)}")
     target_dir.mkdir(parents=True, exist_ok=True)
 
     counts = {"new": 0, "overwritten": 0, "deleted": 0}
@@ -594,6 +625,9 @@ def restore_suite(
         auto_owner, auto_repo = get_git_remote_slug(root)
         owner = owner or auto_owner
         repo = repo or auto_repo
+    owner = check_name(owner, "owner")
+    repo = check_name(repo, "repo")
+    product = check_name(product, "product")
     base = central_base or (Path.home() / ".agentmemoir" / owner / repo / "blueprints")
     central_suite = base / product
 
@@ -607,6 +641,8 @@ def restore_suite(
     for candidate in root.rglob("blueprint.json"):
         # Ignore .git or ignored folders
         if any(part.startswith(".") for part in candidate.relative_to(root).parts):
+            continue
+        if _symlink_on_path(candidate, root):
             continue
         try:
             with open(candidate, "r", encoding="utf-8") as f:
@@ -622,6 +658,8 @@ def restore_suite(
         for p in root.rglob("glossary.md"):
             if any(part.startswith(".") for part in p.relative_to(root).parts):
                 continue
+            if _symlink_on_path(p, root):
+                continue
             parent = p.parent
             if (parent / "domains").is_dir() and (
                 (parent / "README.md").exists() or (parent / "index.md").exists()
@@ -633,6 +671,13 @@ def restore_suite(
     if not candidate_dir or not candidate_dir.is_dir():
         raise FileNotFoundError(f"No local candidate suite found matching product '{product}'")
 
+    # Refuse symbolic links anywhere in the candidate: a link would copy a file from
+    # outside the repository into the central suite.
+    sources = [p for p in candidate_dir.rglob("*") if p.is_file() or p.is_symlink()]
+    for src_path in sources:
+        if _symlink_on_path(src_path, candidate_dir):
+            raise RuntimeError(
+                f"refusing to restore a symbolic link: {src_path.relative_to(candidate_dir)}")
     central_suite.mkdir(parents=True, exist_ok=True)
     copied_count = 0
 
@@ -990,6 +1035,56 @@ def run_self_check() -> None:
         (dot_suite / "README.md").write_text("# Dot case\n", encoding="utf-8")
         copied = restore_suite("dotcase", repo_root=dot_repo, central_base=root / "dot-central")
         assert copied == 2, f"restore from a dot-folder path copied {copied} files, expected 2"
+
+        # 2c. Symbolic links and unsafe names are refused
+        outside = root / "outside-secret.txt"
+        outside.write_text("secret", encoding="utf-8")
+        link_repo = root / "link-project"
+        link_suite = link_repo / "blueprints" / "linkcase"
+        link_suite.mkdir(parents=True)
+        (link_suite / "blueprint.json").write_text('{"product": "linkcase"}', encoding="utf-8")
+        (link_suite / "README.md").symlink_to(outside)
+        try:
+            restore_suite("linkcase", repo_root=link_repo, central_base=root / "link-central")
+            raise AssertionError("restore copied a symbolic link")
+        except RuntimeError as exc:
+            assert "symbolic link" in str(exc), exc
+        assert not (root / "link-central" / "linkcase" / "README.md").exists()
+
+        outside_bp = root / "outside-blueprint.json"
+        outside_bp.write_text('{"product": "viaLink"}', encoding="utf-8")
+        via_link = link_repo / "blueprints" / "viaLink"
+        via_link.mkdir(parents=True)
+        (via_link / "blueprint.json").symlink_to(outside_bp)
+        try:
+            restore_suite("viaLink", repo_root=link_repo, central_base=root / "link-central")
+            raise AssertionError("restore used a blueprint.json symbolic link")
+        except FileNotFoundError:
+            pass
+
+        try:
+            restore_suite("linkcase", repo_root=link_repo, owner="..", repo="x", central_base=root / "slug-central")
+            raise AssertionError("restore accepted owner '..'")
+        except ValueError as exc:
+            assert "unsafe owner" in str(exc), exc
+
+        sync_src = root / "sync-suite"
+        sync_src.mkdir()
+        (sync_src / "blueprint.json").write_text(
+            '{"product": "sy", "sync": "on", "local_dir": "docs/blueprint"}', encoding="utf-8")
+        (sync_src / "README.md").write_text("# Sync\n", encoding="utf-8")
+        sync_repo = root / "sync-project"
+        sync_target = sync_repo / "docs" / "blueprint"
+        sync_target.mkdir(parents=True)
+        victim = root / "victim.txt"
+        victim.write_text("keep", encoding="utf-8")
+        (sync_target / "README.md").symlink_to(victim)
+        try:
+            sync_suite(sync_src, repo_root=sync_repo)
+            raise AssertionError("sync wrote through a symbolic link")
+        except ValueError as exc:
+            assert "symbolic link" in str(exc), exc
+        assert victim.read_text(encoding="utf-8") == "keep"
 
         # 3. Test generate_all
         g_file, r_file = generate_all(suite)
