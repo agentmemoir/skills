@@ -29,6 +29,7 @@ Every confirmed, previously unfiled bug must produce an issue. That covers in-sc
 - **Standing authorization.** Confirming a bug is approval for exactly one issue creation: through the pipeline helper when the task runs in stages, or one `gh issue create` otherwise. Every other `gh` operation still needs my explicit approval.
 - **File immediately.** Create the issue in the same turn the bug is confirmed, before or alongside the fix. Do not ask permission, defer it, or wait for instructions. Inside this workflow, the standing authorization outranks the usual confirmation prompt.
 - **Privacy exception.** Do not publish a bug I marked private. Redact credentials, tokens, personal data, and anything else sensitive from public evidence.
+- **Security exception.** A confirmed security defect is never filed as a public issue. Ask with the question tool whether to file it through a private route (the repository's private vulnerability report form), and file it there only after an explicit yes. Until then, keep the evidence in an ignored local file and report the finding as unfiled. This rule outranks the standing authorization and the file-immediately rule above.
 - **No duplicates.** An existing tracked issue for the same underlying bug satisfies the requirement; reference it. A chat mention, a test, a commit, or a fix does not.
 - **Unconfirmed findings.** Report a credible suspicion as unconfirmed in the task response. Do not claim confirmation, and do not file a speculative issue.
 - **Required labels.** Every new issue carries a valid type, area, and difficulty label. An issue missing one is incomplete and must be corrected through an authorized route.
@@ -109,7 +110,7 @@ Before you call the task complete:
 
 - [ ] The original failure was reproduced and logged, or the limitation is documented.
 - [ ] The real entry point was retested after the change, under equivalent conditions, with the output kept.
-- [ ] Every confirmed bug has a filed issue or a referenced existing one, except bugs marked private.
+- [ ] Every confirmed bug has a filed issue or a referenced existing one, except bugs marked private and security defects held under the security exception.
 - [ ] Every new issue carries valid type, area, and difficulty labels.
 - [ ] Unconfirmed findings, unrelated defects, and submission failures are reported accurately.
 - [ ] Remaining data damage, unverified behavior, and incomplete remediation are stated.
