@@ -606,7 +606,7 @@ def restore_suite(
 
     for candidate in root.rglob("blueprint.json"):
         # Ignore .git or ignored folders
-        if any(part.startswith(".") for part in candidate.parts):
+        if any(part.startswith(".") for part in candidate.relative_to(root).parts):
             continue
         try:
             with open(candidate, "r", encoding="utf-8") as f:
@@ -620,7 +620,7 @@ def restore_suite(
     if not candidate_dir:
         # Fallback check: look for entry point + glossary.md + domains/
         for p in root.rglob("glossary.md"):
-            if any(part.startswith(".") for part in p.parts):
+            if any(part.startswith(".") for part in p.relative_to(root).parts):
                 continue
             parent = p.parent
             if (parent / "domains").is_dir() and (
@@ -981,6 +981,15 @@ def run_self_check() -> None:
             "We use Stripe checkout for PCI compliance.\n"
         )
         (decisions / "0001-use-stripe.md").write_text(dec_doc, encoding="utf-8")
+
+        # 2b. restore_suite finds a suite when the repository path has a dot folder
+        dot_repo = root / ".agentmemoir-home" / "project"
+        dot_suite = dot_repo / "blueprints" / "dotcase"
+        dot_suite.mkdir(parents=True)
+        (dot_suite / "blueprint.json").write_text('{"product": "dotcase"}', encoding="utf-8")
+        (dot_suite / "README.md").write_text("# Dot case\n", encoding="utf-8")
+        copied = restore_suite("dotcase", repo_root=dot_repo, central_base=root / "dot-central")
+        assert copied == 2, f"restore from a dot-folder path copied {copied} files, expected 2"
 
         # 3. Test generate_all
         g_file, r_file = generate_all(suite)

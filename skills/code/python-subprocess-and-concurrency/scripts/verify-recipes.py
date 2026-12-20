@@ -42,11 +42,12 @@ POSIX = os.name == "posix"
 WINDOWS = os.name == "nt"
 VERSION = sys.version_info
 
-# Unique, self-limiting marker for the child and its descendant. Fractional
-# seconds keep the pattern from colliding with another sleep, and the bound
-# means a leaked marker dies by itself.
-MARK = "sleep 300.8675309"
-MARK_RE = "sleep 300.867530[9]"  # regex form, so the checker cannot match itself
+# Marker for the child and its descendant. The process ID in the sleep argument
+# scopes it to this checker run, so concurrent runs never see or kill each
+# other's markers. The bound means a leaked marker dies by itself.
+RUN_ID = str(os.getpid())
+MARK = f"sleep 300.{RUN_ID}"
+MARK_RE = f"sleep 300[.]{RUN_ID}( |$)"  # regex form; the bracket stops the checker matching its own pattern
 
 QUIET = False
 RESULTS = []
