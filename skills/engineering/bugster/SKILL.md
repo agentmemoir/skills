@@ -3,7 +3,7 @@ name: bugster
 description: >-
   Files every confirmed bug as a labeled issue, reproduces the failure through the real entry point
   before fixing it, and blocks "done" until the evidence is kept. Use it when a bug is suspected,
-  discovered, reproduced, fixed, or reported, when I ask you to file an issue, or when a finding
+  discovered, reproduced, fixed, or reported, when I ask you to file an issue or a planned set of tasks, or when a finding
   turns up during another task. Applies to every task, including ones that are not about bugs.
 category: engineering
 title: Bugster
@@ -24,6 +24,8 @@ A bug you fix without filing is a bug the next person meets again. A bug you nev
 
 ## 1. File every confirmed bug
 
+Read [references/issues.md](references/issues.md) before you create any issue. It holds the wording, label, failure, and parent and child rules for bugs and for planned tasks.
+
 Every confirmed, previously unfiled bug must produce an issue. That covers in-scope bugs, out-of-scope bugs, bugs already fixed, bugs found in passing, and bugs mentioned in chat. Fixing a bug never replaces filing it.
 
 - **Standing authorization.** Confirming a bug is approval for exactly one issue creation: through the pipeline helper when the task runs in stages, or one `gh issue create` otherwise. Every other `gh` operation still needs my explicit approval.
@@ -32,21 +34,8 @@ Every confirmed, previously unfiled bug must produce an issue. That covers in-sc
 - **Security exception.** A confirmed security defect is never filed as a public issue. Ask with the question tool whether to file it through a private route (the repository's private vulnerability report form), and file it there only after an explicit yes. Until then, keep the evidence in an ignored local file and report the finding as unfiled. This rule outranks the standing authorization and the file-immediately rule above.
 - **No duplicates.** An existing tracked issue for the same underlying bug satisfies the requirement; reference it. A chat mention, a test, a commit, or a fix does not.
 - **Unconfirmed findings.** Report a credible suspicion as unconfirmed in the task response. Do not claim confirmation, and do not file a speculative issue.
-- **Required labels.** Every new issue carries a valid type, area, and difficulty label. An issue missing one is incomplete and must be corrected through an authorized route.
-- **Failure handling.** If creation or labeling fails, report the failure with the issue URL or ID when you have one. Never claim an issue was filed without confirmation, never abandon it silently, and never retry blindly into duplicates.
 
 Task scope, task completion, and an existing fix are not permission to skip reporting. Higher-priority safety, privacy, and authorization rules still win.
-
-### Public artifacts stand alone
-
-Applies to pull request titles and bodies, commit messages, issue text, changelog entries, and documentation changes.
-
-- Write for a maintainer who joined today and never saw my session. If a sentence needs a file, a draft, or a conversation they cannot open, delete it or rewrite it.
-- Never cite local-only material, secrets, private files, scratch files, plans stored outside the repository, session logs, or chat history.
-- Never narrate the conversation: no "as decided", "as you asked", "as discussed", "per our earlier exchange". Give the technical reason instead.
-- Do not refer to me in the third person when posting under my name.
-- Alternatives belong in the text when they explain a trade-off. They do not belong when their only purpose is to show what was ruled out in private.
-- Before submitting, read the artifact alone and answer two questions: what changed, and why does it need to change? If either answer points outside the repository, revise it.
 
 ## 2. Reproduce before fixing
 
@@ -100,7 +89,7 @@ Scope governs remediation, never disclosure. Do not hide a bug to keep a task sm
 | Impact | Affected behavior, the conditions, and the realistic consequences. |
 | Cause | The established root cause, or `Unknown`. |
 | Proposed fix | An evidence-supported approach when it is clear, otherwise `Undetermined`. |
-| Labels | Type, area, and difficulty. |
+| Labels | As [references/issues.md](references/issues.md) requires. |
 
 Never invent a reproduction, root cause, file location, impact, or verification result. Keep established facts separate from proposed explanations.
 
@@ -111,7 +100,7 @@ Before you call the task complete:
 - [ ] The original failure was reproduced and logged, or the limitation is documented.
 - [ ] The real entry point was retested after the change, under equivalent conditions, with the output kept.
 - [ ] Every confirmed bug has a filed issue or a referenced existing one, except bugs marked private and security defects held under the security exception.
-- [ ] Every new issue carries valid type, area, and difficulty labels.
+- [ ] Every new issue carries the labels the repository requires.
 - [ ] Unconfirmed findings, unrelated defects, and submission failures are reported accurately.
 - [ ] Remaining data damage, unverified behavior, and incomplete remediation are stated.
 
