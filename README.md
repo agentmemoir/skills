@@ -1,3 +1,8 @@
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/assets/banner-narrow.jpg">
+  <img src="docs/assets/banner.jpg" alt="Agent Skills" width="100%">
+</picture>
+
 # agentmemoir/skills
 
 Skills that run inside your coding agent. They work with Claude Code, Codex, Cursor, Copilot, Gemini CLI, and OpenCode. Requires Node.js 22.18+.
