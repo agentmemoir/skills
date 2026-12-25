@@ -71,4 +71,4 @@ One file per amendment or migrated decision, named `NNNN-<slug>.md`. Numbers are
 - Relative links only. No file repeats another file's content.
 - Run the generator (`python3 <blueprint-skill-folder>/scripts/blueprint.py generate <suite-folder>`) after changing domain files or decisions.
 - Run the structural validator (`python3 <blueprint-skill-folder>/scripts/blueprint.py validate <suite-folder>`) to verify schema and link integrity.
-- Run tidy's checker (`python3 <tidy-skill-folder>/scripts/check-tidy.py <suite-folder>`) after every writing pass and fix what it reports. Never skip it in silence.
+- When tidy is installed, run its checker (`python3 <tidy-skill-folder>/scripts/check-tidy.py <suite-folder>`) after every writing pass and fix what it reports. When it is not, skip it and say so. Never skip it in silence.

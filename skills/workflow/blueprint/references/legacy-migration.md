@@ -99,7 +99,7 @@ For a philosophy unit, preserve every belief, hard line, and precedence rule. Wh
 
 ## The session protocol
 
-1. Follow the tidy gate, the settings step, the notice, and the restore step in [sync-and-restore.md](sync-and-restore.md).
+1. Follow the optional tidy load, the settings step, the notice, and the restore step in [sync-and-restore.md](sync-and-restore.md).
 2. Resolve the legacy root and the working directory.
 3. Read `next.json`, validate it, archive it via `blueprint.py migrate rollover`, or scaffold with `blueprint.py migrate init`.
 4. Read the suite and work files via `python3 <blueprint-skill-folder>/scripts/blueprint.py migrate status --work <work-dir>`. Report the units already `migrated` or `verified`.
