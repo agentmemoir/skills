@@ -33,7 +33,7 @@ Beliefs first, rules second. Philosophy builds the product's belief document fro
 | `probe` | The interview manner: restate my goal, one decision at a time, settle every decision. This skill extends that manner from code changes to product beliefs. If I ask you to grill a code change, hand the work to `probe`. |
 | `progress` | The research phase: one ledger of work items, a short report each time an item changes state, ETA as a range. |
 
-If `prism` is not installed, do not stop: apply its gate yourself. If `progress` is not installed, offer to install it with `npx skills add agentmemoir/skills --skill progress --global -y`. If I decline, write `declined YYYY-MM-DD` to `~/.agentmemoir/progress-installation.md` — the same record probe reads — and report progress with your own one-line method.
+If `prism` is not installed, do not stop: apply its gate yourself. If `progress` is not installed, report progress with your own one-line method.
 
 ## What this skill writes
 | File | Holds | Written when |

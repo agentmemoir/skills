@@ -40,11 +40,11 @@ The method has three parts, and all of them matter:
 
 Routing and classification live in this file; the rules live in the references. Run the S audit before the H pass — a page of the wrong type is a restructuring job, and humanizing it first wastes the work.
 
-## Tidy gate (run first)
+## Tidy (optional)
 
-Before any work, load the `tidy` skill. If tidy is not present, stop immediately and ask me to install tidy first (`npx skills add agentmemoir/skills --skill tidy --global -y`). Do nothing else until tidy is installed.
+If the `tidy` skill is installed, load it before any work and strictly adhere to it for the rest of the task. If it is not, carry on without it: the rules below still apply.
 
-Once tidy is loaded, strictly adhere to it for the rest of the task. Wordsmith respects Diátaxis documentation modes (tutorials, how-to guides, reference, explanation) and core writing standards S18–S21, and it applies Tidy's one-topic-per-file and single-source-of-truth rules to keep multi-page documentation suites clean, navigable, and free from duplication: each topic lives in one canonical page, repeated content becomes a relative link (S20 says the same thing — link, never duplicate), and the suite entry point is a navigation hub, not a content dump.
+Wordsmith respects Diátaxis documentation modes (tutorials, how-to guides, reference, explanation) and core writing standards S18–S21, and it applies Tidy's one-topic-per-file and single-source-of-truth rules to keep multi-page documentation suites clean, navigable, and free from duplication: each topic lives in one canonical page, repeated content becomes a relative link (S20 says the same thing — link, never duplicate), and the suite entry point is a navigation hub, not a content dump.
 
 Layer ownership: for any multi-page suite, Tidy's entry-point contract is the required floor, and wordsmith's Diátaxis skeletons fill the pages inside it. Route B still owns which pages a product needs; Tidy owns how they are organized on disk. Preservation and cutting split by page type: reference and spec pages follow Tidy's 100% preservation invariant, while tutorial, how-to, and explanation pages follow wordsmith's cutting rules S22–S24. Clarification follows session mode: interactive sessions stop and ask; autonomous sessions record assumptions explicitly instead of guessing.
 

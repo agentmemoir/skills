@@ -37,7 +37,7 @@ Each suite holds one visible `blueprint.json` at its root. It is settings, not a
 
 ## Session start
 
-1. Load the `tidy` skill per the gate in [../SKILL.md](../SKILL.md).
+1. Load the `tidy` skill if it is installed, per [../SKILL.md](../SKILL.md).
 2. Resolve `<owner>`, `<repo>`, and `<product>`. When the central suite has no entry point (`README.md`, or a legacy `index.md`) — the folder is absent or holds only settings — find a local suite and restore it before reading any setting.
 3. Read `blueprint.json`. When it is absent, ask the configuration questions below and write the file at once. Create the suite folder when it does not exist. When sync is on and the mirror target is safe, mirror the settings file immediately.
 4. State one line: `Blueprints: <central path> · Mirror: <local path or none> (<sync state>)`.
@@ -78,7 +78,7 @@ A folder is a suite when it holds a `blueprint.json` that parses with `product` 
 - The first mirror stops and asks when `local_dir` exists, is not empty, and is not a suite (see *Finding a local suite*).
 - When the mirror fails, report it and leave the central suite untouched. Do not roll back central.
 - The repo-root `PHILOSOPHY.md` is not part of the suite. The mirror never copies it.
-- A settings-only change is the one exception to the tidy gate. It mirrors that file immediately, because it is not PDS content.
+- A settings-only change is the one exception to that rule. It mirrors that file immediately, because it is not PDS content.
 
 ## Custom behaviour
 
