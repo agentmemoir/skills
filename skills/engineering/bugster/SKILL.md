@@ -26,7 +26,9 @@ A bug you fix without filing is a bug the next person meets again. A bug you nev
 
 Read [references/issues.md](references/issues.md) before you create any issue. It holds the wording, label, failure, and parent and child rules for bugs and for planned tasks.
 
-Every confirmed, previously unfiled bug must produce an issue. That covers in-scope bugs, out-of-scope bugs, bugs already fixed, bugs found in passing, and bugs mentioned in chat. Fixing a bug never replaces filing it.
+Every confirmed, previously unfiled bug must produce an issue, except a Minor autopsy finding named below. That covers in-scope bugs, out-of-scope bugs, bugs already fixed, bugs found in passing, and bugs mentioned in chat. Fixing a bug never replaces filing it.
+
+A Minor autopsy finding is not a found bug: do not file it unless I pick it. It stays in `findings.json` and the report.
 
 - **Standing authorization.** Confirming a bug is approval for exactly one issue creation: through the pipeline helper when the task runs in stages, or one `gh issue create` otherwise. Every other `gh` operation still needs my explicit approval.
 - **File immediately.** Create the issue in the same turn the bug is confirmed, before or alongside the fix. Do not ask permission, defer it, or wait for instructions. Inside this workflow, the standing authorization outranks the usual confirmation prompt.
@@ -99,7 +101,7 @@ Before you call the task complete:
 
 - [ ] The original failure was reproduced and logged, or the limitation is documented.
 - [ ] The real entry point was retested after the change, under equivalent conditions, with the output kept.
-- [ ] Every confirmed bug has a filed issue or a referenced existing one, except bugs marked private and security defects held under the security exception.
+- [ ] Every confirmed bug has a filed issue or a referenced existing one, except bugs marked private, security defects held under the security exception, and Minor autopsy findings.
 - [ ] Every new issue carries the labels the repository requires.
 - [ ] Unconfirmed findings, unrelated defects, and submission failures are reported accurately.
 - [ ] Remaining data damage, unverified behavior, and incomplete remediation are stated.
