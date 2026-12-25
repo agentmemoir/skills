@@ -148,4 +148,5 @@ When I instruct which issues to fix (e.g., "fix #1 and #3", "fix critical issues
 - Never skip straight to fixing before I instruct you to do so.
 - Never inflate severity or manufacture nitpicks.
 - If the work is solid, report verdict `Good` or `Excellent` plainly.
+- Do not file or queue a Minor finding as an issue, advisory or fix work unless I pick it. It stays in `findings.json` and the report.
 - Never modify `style.css`.
