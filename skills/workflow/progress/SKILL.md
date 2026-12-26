@@ -67,7 +67,7 @@ Rules for every location:
 
 ## The report
 
-Keep the report dense: one short line per item, no prose, no explanation, no blank padding. There is no fixed line cap; the length follows the number of items in flight. Use these lines and headings, in this order. Start each heading line with its emoji.
+Keep the report dense: one short line per item, no prose, no explanation, no blank padding. There is no fixed line cap; the length follows the number of items in the ledger. Use these lines and headings, in this order. Start each heading line with its emoji.
 
 ```md
 # <goal>
@@ -96,7 +96,7 @@ COMPLETED
 - `📋 Scope` appears only when the total or the item set changes. Name the change in a few words.
 - `IN PROGRESS` holds every item that runs now, one line each, however many run at once, plus every blocked item and its blocker.
 - `NEXT` holds every unblocked item that can start now or as soon as a slot frees, in dispatch order. List them all; it does not stop at one.
-- `COMPLETED` holds the items accepted since the last report, one line each, including a whole batch a worker finished at once. Do not repeat earlier items. It also holds items cancelled or abandoned since the last report, with strikethrough and a short reason.
+- `COMPLETED` holds every accepted item in the ledger, one line each, in every report, including items that earlier reports already showed. It also holds every cancelled or abandoned item, with strikethrough and a short reason. Do not shorten or summarize the list.
 - Write `None` under a section that has no item. Keep its heading.
 
 This shape replaces a prose status report. It is allowed even when other instructions cap reply length. At the end of the task, the final report follows your normal rules. Use the ledger as its source.
@@ -134,5 +134,6 @@ COMPLETED
 
 ✅ Stale-read reproduction test
 ✅ Unit tests for cache hits
+✅ Invalidation on file change
 ✅ ~~Byte-range cache keys — cancelled: no caller needs them~~
 ```
