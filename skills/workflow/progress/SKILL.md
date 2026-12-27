@@ -2,14 +2,14 @@
 name: progress
 description: >-
   Keeps one work ledger of the large work items in a multi-step task, and sends me a short
-  progress and ETA report in chat each time an item changes state. Use it during a coding session
+  progress and ETA report in chat on every pass once loaded. Use it during a coding session
   or any long task that has several deliverables, whether you dispatch subagents or do the work
   yourself. Also use it when I ask for status, progress, an ETA, or what is left.
 category: workflow
 title: Progress
 summary: >-
   Keeps a ledger of the large work items in a long task and sends a compact progress and ETA report
-  each time one changes state. Items are never silently dropped or renamed. Scope changes are
+  on every pass once loaded. Items are never silently dropped or renamed. Scope changes are
   stated, and the ETA is always a range based on evidence. Works for one agent alone or for an
   orchestrator running concurrent workers.
 say: >-
@@ -18,7 +18,7 @@ say: >-
 license: MIT
 metadata:
   author: agentmemoir
-  version: "1.1"
+  version: "1.2"
 ---
 
 # Progress
@@ -58,12 +58,14 @@ Rules for every location:
 
 ## When to report
 
-- Send a report in chat when a work item changes state, or when a batch of items changes state together.
-- Several state changes in a row get one report.
-- When several workers report while you are busy, or one worker finishes a batch, send one report that covers all of them.
-- Send nothing if no state changed since the last report.
-- A blocked work item is a state change. Report it at once.
-- Order: accept or reject every worker report that arrived, send the report, then fill the free slots.
+Loading this skill turns reporting on. It stays on until you send the final report of the task, or I tell you to stop. Do not wait for me to ask again.
+
+- Report on every pass. A pass is one round of your work: something reaches you (my message, a worker report, the result of a check or a timer), you act on it, and you reply.
+- End each pass with the report, even if no item changed state and even if my message was about something else. Answer me first, then report.
+- One report per pass. It covers all state changes of that pass.
+- A blocked work item cannot wait for the end of the pass. Report it at once.
+- Order: accept or reject every worker report that arrived, fill the free slots, then report.
+- After a context summary or a resumed session, read the ledger file and keep reporting.
 
 ## The report
 
