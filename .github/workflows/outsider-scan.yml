@@ -16,4 +16,4 @@ jobs:
     name: Outsider
     permissions:
       contents: read
-    uses: agentmemoir/skills/.github/workflows/outsider-scan-shared.yml@70a6def8e607c76f5ca385f964ca18616698c554
+    uses: agentmemoir/skills/.github/workflows/outsider-scan-shared.yml@9bb721a9d2102ef35024fccfcd7e6656108e9db9
