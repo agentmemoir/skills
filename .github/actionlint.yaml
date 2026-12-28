@@ -1,0 +1,5 @@
+# actionlint 1.7.12 does not know the job.workflow_* contexts, which GitHub documents for reusable workflows.
+paths:
+  .github/workflows/outsider-scan-shared.yml:
+    ignore:
+      - 'property "workflow_(repository|sha)" is not defined'
