@@ -24,7 +24,8 @@ const WORKFLOW = /^\.github\/workflows\/[^/]+\.ya?ml$/;
 const ACTION = /(^|\/)action\.ya?ml$/;
 // Git configuration of the machine is left out, so no filter, attribute or credential helper acts on the fetched data.
 const GIT_ENV = { ...process.env, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null", GIT_ATTR_NOSYSTEM: "1", GIT_TERMINAL_PROMPT: "0" };
-const quote = (text) => JSON.stringify(text);
+// The runner reads "##[name]" anywhere in a log line, so a printed name of the pull request does not keep that prefix.
+const quote = (text) => JSON.stringify(text).replaceAll("##[", "## [");
 
 /** Why the pull request counts as an outsider's, or null. What cannot be determined counts. */
 async function outsiderReason(pr, permissionOf) {
