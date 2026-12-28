@@ -1,0 +1,19 @@
+name: Outsider diff scan
+
+# pull_request_target takes this file from the default branch, so a pull request cannot change or skip the scan.
+# The called workflow reads the change as data and runs none of it. It is not a required check.
+on:
+  pull_request_target: # zizmor: ignore[dangerous-triggers] no code of the pull request is checked out or run
+
+permissions: {}
+
+concurrency:
+  group: outsider-scan-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  outsider:
+    name: Outsider
+    permissions:
+      contents: read
+    uses: agentmemoir/skills/.github/workflows/outsider-scan-shared.yml@9bb721a9d2102ef35024fccfcd7e6656108e9db9

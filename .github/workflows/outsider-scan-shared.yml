@@ -1,0 +1,56 @@
+name: Outsider diff scan (shared)
+
+# The malicious diff scan for pull requests from outside contributors, called by a pull_request_target workflow in each public repository.
+# No code of the pull request runs: the change is fetched into a bare repository and read as data.
+# The token is read-only and no secret is passed. The result is not a required check.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: Malicious diff scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The script comes from the commit of this workflow file, never from the pull request.
+      - name: Check out the scan script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .scan
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      # Outsider: the head is in another repository, or the author has no write access.
+      - name: Check whether this is an outside contribution
+        id: author
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .scan/.github/scripts/outsider-scan.cjs classify
+      - name: Fetch the change as data
+        id: fetch
+        if: steps.author.outputs.outsider == 'true'
+        run: node .scan/.github/scripts/outsider-scan.cjs fetch "$RUNNER_TEMP/scan"
+      - name: Hidden characters, links, binaries and names
+        if: steps.fetch.outcome == 'success'
+        run: node .scan/.github/scripts/outsider-scan.cjs check "$RUNNER_TEMP/scan"
+      - name: Install uv
+        if: ${{ !cancelled() && steps.fetch.outcome == 'success' }}
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          # A pull_request_target run can write the default branch's cache, so this one writes none.
+          enable-cache: false
+          ignore-empty-workdir: true
+      - name: Scan the added lines
+        if: ${{ !cancelled() && steps.fetch.outcome == 'success' }}
+        run: >-
+          node .scan/.github/scripts/outsider-scan.cjs quarantine
+          uvx --no-config diff-sentry==0.18.1 scan --fail-on high "$RUNNER_TEMP/scan/added.diff"
+      - name: Audit the changed workflows
+        if: ${{ !cancelled() && steps.fetch.outputs.workflows == 'true' }}
+        run: >-
+          node .scan/.github/scripts/outsider-scan.cjs quarantine
+          uvx --no-config zizmor==1.33.1 --no-config --offline --no-progress "$RUNNER_TEMP/scan/workflows"
